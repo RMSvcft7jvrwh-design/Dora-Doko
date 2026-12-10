@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="color-scheme" content="dark">
+  <title>ドラどれ？｜WS ドラ率かんたん推定</title>
+  <style>
+    :root{--bg:#10141f;--card:#1b2232;--card2:#222b3c;--text:#f3f6fa;--sub:#aebacb;--border:#394459;--mint:#79eccb;--yellow:#ffdb82;--bad:#ffa6aa}
+    *{box-sizing:border-box}html{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%}
+    body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% -100px,#293e51 0%,transparent 48%),var(--bg)}
+    button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+    .shell{max-width:525px;margin:0 auto;padding:22px 16px calc(34px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+    .eyebrow{font-size:11px;font-weight:800;letter-spacing:.15em;color:var(--mint)}
+    h1{font-size:23px;margin:4px 0 0;line-height:1.2;letter-spacing:.02em}.tag{color:var(--sub);border:1px solid var(--border);border-radius:99px;padding:6px 10px;font-size:11px;white-space:nowrap}
+    .hero{padding:20px;border-radius:20px;background:linear-gradient(150deg,#223248,#1a2233 75%);border:1px solid #3c5163;box-shadow:0 16px 42px rgba(0,0,0,.2)}
+    .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .hero-title{font-size:15px;font-weight:800}.look-tabs{display:flex;gap:5px;align-items:center}
+    .look-tabs button{border:1px solid #455568;background:#263446;color:var(--sub);border-radius:10px;min-width:35px;min-height:35px;font-weight:800}
+    .look-tabs button.active{background:var(--mint);color:#13231e;border-color:var(--mint)}
+    .main-result{display:flex;align-items:baseline;gap:8px;padding-top:18px}.main-value{font-variant-numeric:tabular-nums;font-size:clamp(58px,17vw,90px);font-weight:860;letter-spacing:-.07em;line-height:1;color:var(--mint)}.unit{font-size:20px;font-weight:750;color:var(--mint)}
+    .result-caption{margin:10px 0 15px;color:var(--sub);font-size:12px;line-height:1.5}
+    .track{height:10px;background:#3a4655;border-radius:999px;overflow:hidden}.fill{width:0;height:100%;background:var(--mint);border-radius:999px;transition:width .16s}
+    .summary{margin-top:17px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .metric{padding:13px;background:rgba(9,15,27,.35);border:1px solid rgba(178,202,221,.13);border-radius:12px}
+    .metric label{display:block;font-size:11px;color:var(--sub);margin-bottom:5px}.metric strong{font-size:25px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.metric small{color:var(--sub);font-size:11px;margin-left:4px}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 11px}
+    h2{font-size:15px;margin:0}.section-heading span{font-size:11px;color:var(--sub)}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .control{background:var(--card);border:1px solid var(--border);padding:13px;border-radius:14px;min-width:0}
+    .control-title{font-size:12px;color:var(--sub);margin:0 0 11px;min-height:18px}.control-title strong{color:var(--text)}
+    .stepper{display:flex;align-items:center;gap:6px}.stepper button{border:1px solid #4d5c70;background:var(--card2);color:var(--text);border-radius:10px;flex:0 0 38px;height:44px;font-size:25px;line-height:1;font-weight:500}
+    .stepper button:active{background:#3b5061}.stepper input{appearance:textfield;-moz-appearance:textfield;width:100%;min-width:0;color:var(--text);background:transparent;border:0;text-align:center;font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;padding:0}
+    .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    .actions{display:flex;gap:10px;justify-content:space-between;margin-top:15px}.actions button{min-height:42px;border-radius:10px;padding:0 13px;font-size:13px;font-weight:700}.secondary{color:var(--sub);border:1px solid var(--border);background:transparent}.primary{color:#15231e;background:var(--mint);border:1px solid var(--mint)}
+    .info{margin-top:19px;border:1px solid var(--border);background:#171e2d;border-radius:14px;padding:15px;font-size:12px;line-height:1.8;color:var(--sub)}
+    .info b{color:var(--text)}.info p{margin:7px 0 0}.info .range{color:var(--yellow);font-weight:750;font-size:14px}
+    .warning{color:var(--bad);border-color:#80515a;background:#33212c}.warning b{color:var(--bad)}
+    .detail{margin-top:14px}.detail summary{cursor:pointer;color:#c8d4e2;font-size:12px;font-weight:700;padding:9px 0}.detail div{font-size:12px;line-height:1.8;color:var(--sub);padding:5px 0 0}
+    .detail code{color:var(--mint);overflow-wrap:anywhere}.foot{margin:18px 2px 0;color:#8998ab;font-size:11px;line-height:1.6}
+    @media (max-width:375px){.shell{padding-inline:12px}.hero{padding:15px}.control{padding:11px}.stepper button{flex-basis:34px}.stepper input{font-size:24px}.look-tabs button{min-width:32px}}
+    @media (prefers-reduced-motion:reduce){.fill{transition:none}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div><div class="eyebrow">WEISS SCHWARZ / QUICK CALC</div><h1>ドラどれ？</h1></div>
+    <span class="tag">オフライン対応</span>
+  </header>
+  <section class="hero" aria-label="推定結果">
+    <div class="hero-top"><div class="hero-title"><span id="lookLabel">2</span>枚でドラ1枚以上</div>
+      <div class="look-tabs" role="group" aria-label="めくる枚数">
+        <button data-look="1" type="button" aria-pressed="false">1</button><button data-look="2" type="button" class="active" aria-pressed="true">2</button><button data-look="3" type="button" aria-pressed="false">3</button>
+      </div>
+    </div>
+    <div class="main-result"><span id="hit" class="main-value">—</span><span class="unit">%</span></div>
+    <p id="caption" class="result-caption">山札と不明ストックが無作為に分かれたと仮定した推定値</p>
+    <div class="track" role="progressbar" aria-label="ドラが1枚以上ある推定確率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="fill" id="fill"></div></div>
+    <div class="summary">
+      <div class="metric"><label>山札の推定ドラ率</label><strong id="rate">—</strong><small>%</small></div>
+      <div class="metric"><label>未特定カード中のドラ</label><strong id="remaining">—</strong><small id="remainingTotal">/ —枚</small></div>
+    </div>
+  </section>
+  <div class="section-heading"><h2>いまの盤面</h2><span>数字は ＋／− で調整</span></div>
+  <section class="controls" aria-label="入力欄">
+    <div class="control"><div class="control-title"><strong>デッキのドラ総数</strong></div><div class="stepper"><button type="button" data-id="total" data-step="-1" aria-label="デッキのドラ総数を1減らす">−</button><input id="total" aria-label="デッキのドラ総数" type="number" min="0" max="50" inputmode="numeric" value="24"><button type="button" data-id="total" data-step="1" aria-label="デッキのドラ総数を1増やす">＋</button></div></div>
+    <div class="control"><div class="control-title"><strong>山・不明ストック外のドラ</strong></div><div class="stepper"><button type="button" data-id="known" data-step="-1" aria-label="判明した外のドラを1減らす">−</button><input id="known" aria-label="山札と不明ストック以外にあるドラの枚数" type="number" min="0" max="50" inputmode="numeric" value="14"><button type="button" data-id="known" data-step="1" aria-label="判明した外のドラを1増やす">＋</button></div></div>
+    <div class="control"><div class="control-title"><strong>現在の山札</strong></div><div class="stepper"><button type="button" data-id="deck" data-step="-1" aria-label="現在の山札を1減らす">−</button><input id="deck" aria-label="現在の山札枚数" type="number" min="0" max="50" inputmode="numeric" value="14"><button type="button" data-id="deck" data-step="1" aria-label="現在の山札を1増やす">＋</button></div></div>
+    <div class="control"><div class="control-title"><strong>中身が不明のストック</strong></div><div class="stepper"><button type="button" data-id="stock" data-step="-1" aria-label="不明ストックを1減らす">−</button><input id="stock" aria-label="中身が不明のストック枚数" type="number" min="0" max="50" inputmode="numeric" value="8"><button type="button" data-id="stock" data-step="1" aria-label="不明ストックを1増やす">＋</button></div></div>
+  </section>
+  <div class="actions"><button type="button" id="reset" class="secondary">入力を初期化</button><button type="button" id="copy" class="primary">結果をコピー</button></div>
+  <section class="info" id="info" aria-live="polite">
+    <b>ストックの中身によるブレ</b>
+    <p>実際の山札ドラ率：<span class="range" id="rateRange">—</span></p>
+    <p><span id="lookRangeLabel">2</span>枚で1枚以上：<span class="range" id="hitRange">—</span></p>
+    <p id="note">※この範囲は「ストックに何が入っていてもあり得る」数学上の上下限で、信頼区間ではありません。</p>
+  </section>
+  <details class="detail"><summary>どう数える？ ／ 計算の前提</summary>
+    <div><b>ドラ総数</b>はデッキに採用している、狙うトリガーアイコンのあるカード枚数。<b>外のドラ</b>には控え室・手札・クロック・レベル・舞台など、山札にも不明ストックにも入っていないと確定しているドラを合算します。中身の分かるストックは「不明ストック」から除き、ドラなら「外のドラ」に加えてください。<br><br>
+    推定ドラ率＝（ドラ総数−外のドラ）÷（山札＋不明ストック）。<br>
+    めくる枚数を <code>k</code> とすると、ヒット率＝ <code>1 − C(非ドラ,k) / C(全未知,k)</code>。山札は十分に混ざっており、不明ストックへのカードの入り方にもドラの偏りがないと仮定します。<br><br>
+    <b>注意：</b>確定した山上情報、ストックを作る際の偏り、山札を並べ替える効果、リフレッシュによるカードの移動は反映されません。実際の山札が見る枚数より少ない場合は算出しません。</div>
+  </details>
+  <p class="foot">入力はこの端末内に自動保存されます。通信・外部ライブラリ・アカウント登録は不要です。</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const defaults = {total:24,known:14,deck:14,stock:8,look:2};
+  const keys = ['total','known','deck','stock'];
+  const $ = id => document.getElementById(id);
+  let state = {...defaults};
+  try {
+    const saved = JSON.parse(localStorage.getItem('ws-dora-quick-v1'));
+    if(saved && typeof saved === 'object') {
+      for(const key of [...keys,'look']){
+        if(Number.isInteger(saved[key]) && saved[key] >= 0 && saved[key] <= 50)state[key] = saved[key];
+      }
+      if(![1,2,3].includes(state.look))state.look=2;
+    }
+  }catch(e){}
+  const percent = n => (n*100).toFixed(1);
+  // Exact hypergeometric probability; drawn cards are sampled without replacement.
+  function oneOrMore(total, successes, draws) {
+    if(draws === 0) return 0;
+    if(total < draws || total <= 0 || successes < 0 || successes > total) return NaN;
+    let miss = 1;
+    for(let i=0;i<draws;i++)miss *= (total-successes-i)/(total-i);
+    return 1-Math.max(0,miss);
+  }
+  const put = (id,value) => { $(id).textContent = value; };
+  let clipboardText = '';
+  function syncInputs(){for(const key of keys)$(key).value=state[key];}
+  function save(){try{localStorage.setItem('ws-dora-quick-v1',JSON.stringify(state));}catch(e){}}
+  function update(){
+    const {total,known,deck,stock,look}=state;
+    const unknown = deck+stock, dra = total-known;
+    const valid = known<=total && dra>=0 && dra<=unknown && unknown>0 && deck>=look && total<=50;
+    const neutral = valid ? '' : '—';
+    const message = $('info');
+    $('lookLabel').textContent = look;
+    $('lookRangeLabel').textContent = look;
+    document.querySelectorAll('[data-look]').forEach(btn=>{
+      const selected=Number(btn.dataset.look)===look;
+      btn.classList.toggle('active',selected);
+      btn.setAttribute('aria-pressed',String(selected));
+    });
+    let hit=NaN;
+    if(valid){
+      hit = oneOrMore(unknown,dra,look);
+      const rate = dra/unknown;
+      const minDra=Math.max(0,dra-stock),maxDra=Math.min(dra,deck);
+      const minHit=oneOrMore(deck,minDra,look),maxHit=oneOrMore(deck,maxDra,look);
+      put('hit',percent(hit));put('rate',percent(rate));
+      put('remaining',dra);put('remainingTotal',`/ ${unknown}枚`);
+      put('rateRange',`${percent(minDra/deck)}% 〜 ${percent(maxDra/deck)}%`);
+      put('hitRange',`${percent(minHit)}% 〜 ${percent(maxHit)}%`);
+      $('fill').style.width=percent(hit)+'%';
+      $('progress').setAttribute('aria-valuenow',percent(hit));
+      put('caption','山札と不明ストックが無作為に分かれたと仮定した推定値');
+      message.classList.remove('warning');
+      message.querySelector('b').textContent='ストックの中身によるブレ';
+      put('note','※この範囲は数学上の上下限で、信頼区間ではありません。');
+      clipboardText=`WS ドラ概算｜ドラ ${total} / 外のドラ ${known} / 山札 ${deck} / 不明ストック ${stock}\n推定ドラ率 ${percent(rate)}%｜${look}枚中1枚以上 ${percent(hit)}%\n山札ドラ率の上下限 ${percent(minDra/deck)}〜${percent(maxDra/deck)}%`;
+    } else {
+      ['hit','rate','remaining','rateRange','hitRange'].forEach(id=>put(id,neutral));
+      put('remainingTotal','/ —枚');
+      $('fill').style.width='0%';$('progress').setAttribute('aria-valuenow','0');
+      message.classList.add('warning');message.querySelector('b').textContent='枚数を確認してください';
+      let why='ドラ総数・外のドラ・山札・不明ストックの組合せが成立しません。';
+      if(deck<look)why=`山札が${look}枚未満のため、この枚数を見る確率は計算しません。`;
+      else if(unknown===0)why='山札と不明ストックの合計が0枚です。';
+      else if(known>total)why='「外のドラ」が「ドラ総数」を超えています。';
+      else if(dra>unknown)why='ドラ残数が「山札＋不明ストック」を超えています。';
+      put('note',why);put('caption','入力値を直すと自動で再計算します');clipboardText='';
+    }
+    save();
+  }
+  document.querySelectorAll('[data-step]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const key=button.dataset.id,step=Number(button.dataset.step);
+      state[key]=Math.max(0,Math.min(50,state[key]+step));
+      $(key).value=state[key];update();
+    });
+  });
+  keys.forEach(key=>{
+    $(key).addEventListener('input',()=>{
+      const raw=$(key).value;
+      if(raw==='')return;
+      const n=Number(raw);
+      if(Number.isFinite(n)){state[key]=Math.max(0,Math.min(50,Math.trunc(n)));update();}
+    });
+    $(key).addEventListener('blur',()=>{syncInputs();update();});
+  });
+  document.querySelectorAll('[data-look]').forEach(button=>button.addEventListener('click',()=>{
+    state.look=Number(button.dataset.look);update();
+  }));
+  $('reset').addEventListener('click',()=>{state={...defaults};syncInputs();update();});
+  $('copy').addEventListener('click',async()=>{
+    if(!clipboardText)return;
+    const text=clipboardText;
+    try{
+      if(!navigator.clipboard?.writeText)throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      $('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='結果をコピー',1400);
+    }catch(e){
+      const input=document.createElement('textarea');input.value=text;input.style.cssText='position:fixed;top:-999px';
+      document.body.appendChild(input);input.focus();input.select();
+      const succeeded=document.execCommand('copy');input.remove();
+      $('copy').textContent=succeeded?'コピーしました':'コピーできません';setTimeout(()=>$('copy').textContent='結果をコピー',1400);
+    }
+  });
+  syncInputs();update();
+})();
+</script>
+</body>
+</html>
